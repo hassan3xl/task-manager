@@ -12,3 +12,5 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     todos = relationship("Todo", back_populates="owner")
+    notes = relationship("Note", back_populates="owner")
+    documents = relationship("Document", back_populates="owner")

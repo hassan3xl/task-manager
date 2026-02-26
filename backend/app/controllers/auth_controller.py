@@ -23,16 +23,16 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 
 @router.post("/register", response_model=user_schema.UserRead, status_code=status.HTTP_201_CREATED)
-def register(user_in: user_schema.UserCreate, session: Session = Depends(get_session)):
-    statement = select(users.User).where(users.User.username == user_in.username)
-    existing = session.scalars(statement).first()
-    if existing:
+def register(auth_payload: user_schema.UserCreate, session: Session = Depends(get_session)):
+    user = select(users.User).where(users.User.username == auth_payload.username)
+    existing_user = session.scalars(user).first()
+    if existing_user:
         raise HTTPException(status_code=400, detail="Username already registered")
 
     # validation for password length and username is handled by the Pydantic
     # `UserCreate` schema validators, so we don't duplicate checks here.
 
-    user = users.User(username=user_in.username, hashed_password=get_password_hash(user_in.password))
+    user = users.User(username=auth_payload.username, hashed_password=get_password_hash(auth_payload.password))
     session.add(user)
     session.commit()
     session.refresh(user)
@@ -40,8 +40,8 @@ def register(user_in: user_schema.UserCreate, session: Session = Depends(get_ses
 
 
 @router.post("/login", response_model=user_schema.Token)
-def login(user_in: user_schema.UserCreate, session: Session = Depends(get_session)):
-    user = authenticate_user(session, user_in.username, user_in.password)
+def login(login_payload: user_schema.UserCreate, session: Session = Depends(get_session)):
+    user = authenticate_user(session, login_payload.username, login_payload.password)
     if not user:
         raise HTTPException(status_code=401, detail="Incorrect username or password", headers={"WWW-Authenticate": "Bearer"})
 

@@ -13,7 +13,7 @@ router = APIRouter(tags=["tasks"])
 @router.post("/todos/{todo_id}/tasks", response_model=task_schema.TaskItemRead, status_code=status.HTTP_201_CREATED)
 def create_task_for_todo(
     todo_id: int,
-    task_in: task_schema.TaskItemCreate,
+    the_task: task_schema.TaskItemCreate,
     session: Session = Depends(get_session),
     current_user=Depends(get_current_user),
 ):
@@ -24,15 +24,15 @@ def create_task_for_todo(
         raise HTTPException(status_code=404, detail="Todo not found")
 
     # If it's a subtask, verify the parent task also belongs to this Todo
-    if task_in.parent_task_id:
-        parent_task = session.get(TaskItem, task_in.parent_task_id)
+    if the_task.parent_task_id:
+        parent_task = session.get(TaskItem, the_task.parent_task_id)
         if not parent_task or parent_task.todo_id != todo_id:
             raise HTTPException(status_code=400, detail="Invalid parent task ID")
 
     new_task = TaskItem(
-        title=task_in.title,
+        title=the_task.title,
         todo_id=todo_id,
-        parent_task_id=task_in.parent_task_id
+        parent_task_id=the_task.parent_task_id
     )
     session.add(new_task)
     session.commit()
@@ -43,7 +43,7 @@ def create_task_for_todo(
 @router.put("/tasks/{task_id}", response_model=task_schema.TaskItemRead)
 def update_task(
     task_id: int,
-    task_in: task_schema.TaskItemUpdate,
+    get_the_task: task_schema.TaskItemUpdate,
     session: Session = Depends(get_session),
     current_user=Depends(get_current_user)
 ):
@@ -56,7 +56,7 @@ def update_task(
     if task.todo.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
-    update_data = task_in.dict(exclude_unset=True)
+    update_data = get_the_task.dict(exclude_unset=True)
     for key, value in update_data.items():
         setattr(task, key, value)
 

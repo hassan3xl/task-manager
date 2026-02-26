@@ -8,7 +8,7 @@ from ..models.database import get_session
 from app.services.auth_services import get_current_user
 
 router = APIRouter(tags=["todos"])
-
+    
 
 @router.post("/", response_model=todo_schema.TodoRead, status_code=status.HTTP_201_CREATED)
 def create_todo(

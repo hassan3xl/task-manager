@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 
@@ -13,7 +14,17 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Todo App (auth step)", lifespan=lifespan)
+app = FastAPI(title="todo app", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 
 app.include_router(routes, prefix="/api")
+
