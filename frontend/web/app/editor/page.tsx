@@ -4,7 +4,7 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/actions/auth.actions";
-import { fetchDocumentsAction } from "@/lib/actions/documents.actions";
+import { fetchDocumentsApi } from "@/lib/api/documents.api";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { EditorView } from "@/components/EditorView";
@@ -23,7 +23,7 @@ export default async function EditorPage() {
     queryKey: ["documents"],
     queryFn: async () => {
       try {
-        return await fetchDocumentsAction();
+        return await fetchDocumentsApi();
       } catch (err: any) {
         if (err.message === "Unauthorized") {
           return [];

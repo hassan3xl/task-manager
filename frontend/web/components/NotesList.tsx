@@ -1,10 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  fetchNotesAction,
-  deleteNoteAction,
-} from "@/lib/actions/notes.actions";
+import { fetchNotesApi, deleteNoteApi } from "@/lib/api/notes.api";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, StickyNote, Edit } from "lucide-react";
@@ -42,7 +39,7 @@ export function NotesList() {
   } = useQuery<NoteType[]>({
     queryKey: ["notes"],
     queryFn: async () => {
-      return await fetchNotesAction();
+      return await fetchNotesApi();
     },
   });
 
@@ -60,7 +57,7 @@ export function NotesList() {
   };
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => deleteNoteAction(id),
+    mutationFn: (id: number) => deleteNoteApi(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
       toast.success("Note deleted successfully");

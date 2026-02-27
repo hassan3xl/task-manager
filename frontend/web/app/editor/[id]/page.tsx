@@ -4,10 +4,10 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/actions/auth.actions";
-import { getDocumentAction } from "@/lib/actions/documents.actions";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { DocumentEditor } from "@/components/DocumentEditor";
+import { getDocumentApi } from "@/lib/api/documents.api";
 
 export default async function DocumentPage({
   params,
@@ -22,7 +22,7 @@ export default async function DocumentPage({
 
   const queryClient = new QueryClient();
   const id = (await params).id;
-  const docId = parseInt(id, 10);
+  const docId = parseInt(id);
 
   if (isNaN(docId)) {
     redirect("/editor");
@@ -33,7 +33,7 @@ export default async function DocumentPage({
     queryKey: ["document", docId],
     queryFn: async () => {
       try {
-        return await getDocumentAction(docId);
+        return await getDocumentApi(docId);
       } catch (err: any) {
         if (err.message === "Unauthorized") return null;
         throw err;
@@ -44,7 +44,7 @@ export default async function DocumentPage({
   return (
     <AppShell>
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <DocumentEditor docId={docId} />
+        <DocumentEditor docId={docId} token={token} />
       </HydrationBoundary>
     </AppShell>
   );

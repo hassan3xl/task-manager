@@ -4,7 +4,7 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/actions/auth.actions";
-import { fetchNotesAction } from "@/lib/actions/notes.actions";
+import { fetchNotesApi } from "@/lib/api/notes.api";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { NotesList } from "@/components/NotesList";
@@ -23,7 +23,7 @@ export default async function NotesPage() {
     queryKey: ["notes"],
     queryFn: async () => {
       try {
-        return await fetchNotesAction();
+        return await fetchNotesApi();
       } catch (err: any) {
         if (err.message === "Unauthorized") {
           return [];

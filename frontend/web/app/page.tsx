@@ -4,7 +4,7 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/actions/auth.actions";
-import { fetchTodosAction } from "@/lib/actions/todo.actions";
+import { fetchTodosApi } from "@/lib/api/todos.api";
 import { AuthScreen } from "@/components/AuthScreen";
 import { TodoList } from "@/components/TodoList";
 import { AppShell } from "@/components/layout/AppShell";
@@ -23,7 +23,7 @@ export default async function Home() {
     queryKey: ["todos"],
     queryFn: async () => {
       try {
-        return await fetchTodosAction();
+        return await fetchTodosApi();
       } catch (err: any) {
         if (err.message === "Unauthorized") {
           return []; // This will be handled on the client if hydration executes with unauthorized error

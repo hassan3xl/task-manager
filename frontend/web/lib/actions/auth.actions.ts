@@ -15,7 +15,7 @@ interface User {
 export async function handleLogin(
   user: User,
   accessToken: string,
-  refreshToken: string
+  refreshToken: string,
 ) {
   // FIX: Add 'await' here
   const cookieStore = await cookies();
@@ -104,7 +104,7 @@ export async function refreshToken(): Promise<string | null> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh }),
-      }
+      },
     );
 
     if (!res.ok) {

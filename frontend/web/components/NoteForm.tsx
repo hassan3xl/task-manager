@@ -23,10 +23,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  createNoteAction,
-  updateNoteAction,
-} from "@/lib/actions/notes.actions";
+import { createNoteApi, updateNoteApi } from "@/lib/api/notes.api";
 import { toast } from "sonner";
 import { NoteType } from "./NotesList";
 
@@ -73,9 +70,9 @@ export function NoteForm({ open, onOpenChange, initialData }: NoteFormProps) {
   const mutation = useMutation({
     mutationFn: (values: NoteFormValues) => {
       if (isEditing && initialData) {
-        return updateNoteAction({ noteId: initialData.id, ...values });
+        return updateNoteApi({ noteId: initialData.id, ...values });
       }
-      return createNoteAction(values);
+      return createNoteApi(values);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });

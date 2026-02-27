@@ -2,10 +2,10 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  fetchDocumentsAction,
-  createDocumentAction,
-  deleteDocumentAction,
-} from "@/lib/actions/documents.actions";
+  fetchDocumentsApi,
+  createDocumentApi,
+  deleteDocumentApi,
+} from "@/lib/api/documents.api";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
@@ -36,11 +36,11 @@ export function EditorView() {
 
   const { data: documents = [], isLoading } = useQuery<DocumentType[]>({
     queryKey: ["documents"],
-    queryFn: async () => await fetchDocumentsAction(),
+    queryFn: async () => await fetchDocumentsApi(),
   });
 
   const createMutation = useMutation({
-    mutationFn: (title: string) => createDocumentAction({ title, content: "" }),
+    mutationFn: (title: string) => createDocumentApi({ title, content: "" }),
     onSuccess: (newDoc) => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       toast.success("Document created");
@@ -54,7 +54,7 @@ export function EditorView() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => deleteDocumentAction(id),
+    mutationFn: (id: number) => deleteDocumentApi(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       toast.success("Document deleted");

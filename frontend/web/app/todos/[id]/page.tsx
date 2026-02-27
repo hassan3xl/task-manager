@@ -4,7 +4,7 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/actions/auth.actions";
-import { getTodoAction } from "@/lib/actions/todo.actions";
+import { getTodoApi } from "@/lib/api/todos.api";
 import { redirect } from "next/navigation";
 import { TodoKanbanView } from "@/components/TodoKanbanView";
 import { AppShell } from "@/components/layout/AppShell";
@@ -28,7 +28,7 @@ export default async function TodoPage({
     queryKey: ["todo", todoId],
     queryFn: async () => {
       try {
-        return await getTodoAction(todoId);
+        return await getTodoApi(todoId);
       } catch (err: any) {
         if (err.message === "Unauthorized") {
           return null;

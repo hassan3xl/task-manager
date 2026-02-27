@@ -3,11 +3,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  getTodoAction,
-  toggleTaskAction,
-  addSubtaskAction,
-  deleteTaskAction,
-} from "@/lib/actions/todo.actions";
+  getTodoApi,
+  toggleTaskApi,
+  addSubtaskApi,
+  deleteTaskApi,
+} from "@/lib/api/todos.api";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,18 +26,18 @@ export function TodoKanbanView({ todoId }: { todoId: string }) {
     error,
   } = useQuery({
     queryKey: ["todo", todoId],
-    queryFn: () => getTodoAction(todoId),
+    queryFn: () => getTodoApi(todoId),
   });
 
   const toggleTaskMutation = useMutation({
-    mutationFn: toggleTaskAction,
+    mutationFn: toggleTaskApi,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["todo", todoId] }),
     onError: (err: any) => toast.error(err.message),
   });
 
   const addSubtaskMutation = useMutation({
-    mutationFn: addSubtaskAction,
+    mutationFn: addSubtaskApi,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todo", todoId] });
       setNewTaskTitle("");
@@ -46,7 +46,7 @@ export function TodoKanbanView({ todoId }: { todoId: string }) {
   });
 
   const deleteTaskMutation = useMutation({
-    mutationFn: deleteTaskAction,
+    mutationFn: deleteTaskApi,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todo", todoId] });
       toast.success("Task deleted");

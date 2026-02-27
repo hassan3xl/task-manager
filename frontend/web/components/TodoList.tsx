@@ -7,13 +7,13 @@ import { CreateTodoForm } from "@/components/CreateTodoForm";
 import { Button } from "@/components/ui/button";
 import { resetAuthCookies } from "@/lib/actions/auth.actions";
 import {
-  fetchTodosAction,
-  createTodoAction,
-  deleteTodoAction,
-  toggleTaskAction,
-  addSubtaskAction,
-  deleteTaskAction,
-} from "@/lib/actions/todo.actions";
+  fetchTodosApi,
+  createTodoApi,
+  deleteTodoApi,
+  toggleTaskApi,
+  addSubtaskApi,
+  deleteTaskApi,
+} from "@/lib/api/todos.api";
 import { useRouter } from "next/navigation";
 
 export function TodoList() {
@@ -28,7 +28,7 @@ export function TodoList() {
     queryKey: ["todos"],
     queryFn: async () => {
       try {
-        return await fetchTodosAction();
+        return await fetchTodosApi();
       } catch (err: any) {
         if (err.message === "Unauthorized") {
           await resetAuthCookies();
@@ -47,7 +47,7 @@ export function TodoList() {
 
   const createMutation = useMutation({
     mutationFn: (data: { title: string; description: string }) =>
-      createTodoAction(data),
+      createTodoApi(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       toast.success("Todo created");
@@ -56,7 +56,7 @@ export function TodoList() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: deleteTodoAction,
+    mutationFn: deleteTodoApi,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       toast.success("Todo deleted");
@@ -65,19 +65,19 @@ export function TodoList() {
   });
 
   const toggleTaskMutation = useMutation({
-    mutationFn: toggleTaskAction,
+    mutationFn: toggleTaskApi,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
     onError: (err: any) => toast.error(err.message),
   });
 
   const addSubtaskMutation = useMutation({
-    mutationFn: addSubtaskAction,
+    mutationFn: addSubtaskApi,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
     onError: (err: any) => toast.error(err.message),
   });
 
   const deleteTaskMutation = useMutation({
-    mutationFn: deleteTaskAction,
+    mutationFn: deleteTaskApi,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
       toast.success("Task deleted");
